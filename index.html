@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>HallCare</title>
+<meta name="claude:search" content="HallCare is a simple duties app for a Kingdom Hall operating committee. A dashboard shows recurring duties such as hall cleaning, generator and sound checks with green, yellow and red status. People tick checklists, type their name, report problems with photos, and record repair costs. Blue and white, fast, phone-first.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#0f3b8c"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f3f5fa;--card:#fff;--tx:#0f1b33;--mut:#5d6b86;--pri:#1347a6;--pri2:#2f6fe0;--ok:#157a43;--soon:#a86400;--bad:#c62828;--line:#e3e8f2;--sh:0 1px 2px rgba(16,32,64,.06),0 6px 16px rgba(16,32,64,.06);color-scheme:light;box-sizing:border-box}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0b1220;--card:#151f36;--tx:#e8eefb;--mut:#9db0d1;--pri:#7aa8f7;--ok:#4cc582;--soon:#f0b840;--bad:#ff7070;--line:#26324f;--sh:none;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0b1220;--card:#151f36;--tx:#e8eefb;--mut:#9db0d1;--pri:#7aa8f7;--ok:#4cc582;--soon:#f0b840;--bad:#ff7070;--line:#26324f;--sh:none;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.45 -apple-system,"Segoe UI",Roboto,system-ui,sans-serif;padding-bottom:88px}
+header{display:flex;align-items:center;gap:12px;padding:14px 16px 16px;background:linear-gradient(135deg,#0f3b8c,#2563d6);color:#fff}
+.logo{width:38px;height:38px;border-radius:11px;background:rgba(255,255,255,.18);display:grid;place-items:center;font-weight:800;font-size:20px}
+.hn b{display:block;font-size:17px;line-height:1.15}.hn small{color:rgba(255,255,255,.8);font-size:12px}
+.sp{margin-left:auto;font-family:inherit;font-size:12px;font-weight:600;color:#fff;border:0;cursor:pointer;padding:6px 11px;border-radius:20px;background:rgba(255,255,255,.16);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.sp::before{content:"";width:8px;height:8px;border-radius:50%;background:#9fb3d9}.sp.ok::before{background:#5be39a}.sp.warn::before{background:#ffc94d}.sp.bad::before{background:#ff7b7b}
+main{padding:0 14px;max-width:640px;margin:0 auto}
+h2{font-size:17px;margin:22px 0 8px;font-weight:700}h3{font-size:15px;margin:16px 0 6px}
+.mut,small{color:var(--mut)}small{display:block;font-size:14px}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:12px}
+.kp{background:var(--card);border-radius:14px;padding:12px 14px;box-shadow:var(--sh)}.kp b{display:block;font-size:22px;letter-spacing:-.3px}.kp b.bad{color:var(--bad)}.kp span{font-size:12px;color:var(--mut)}
+.card{display:block;width:100%;text-align:left;font:inherit;color:inherit;background:var(--card);border:0;border-left:5px solid var(--line);border-radius:14px;padding:13px 14px;margin:9px 0;box-shadow:var(--sh)}
+.card>b{display:block}.card.bad{border-left-color:var(--bad)}.card.soon{border-left-color:var(--soon)}.card.ok{border-left-color:var(--ok)}
+.card.bad small.s{color:var(--bad)}.card.soon small.s{color:var(--soon)}.card.ok small.s{color:var(--ok)}
+.card.mb{display:flex;gap:12px;align-items:flex-start}
+.card img{width:100%;max-height:260px;object-fit:cover;border-radius:10px;margin-top:8px}
+.av{width:40px;height:40px;border-radius:50%;background:linear-gradient(135deg,#1347a6,#2f6fe0);color:#fff;display:grid;place-items:center;font-weight:700;flex:none}
+.chip{float:right;font-size:12px;font-weight:700;border-radius:20px;padding:2px 10px;background:rgba(93,107,134,.14);color:var(--mut)}
+.Weekly{color:#7a4fd0}.Monthly{color:#0c8a8a}.Q{color:#2f6fe0}.H{color:#c0651f}.Yearly{color:#b8467a}
+.bd{display:inline-block;margin:5px 0 2px;padding:2px 10px;border-radius:20px;font-size:12px;font-weight:700;background:rgba(93,107,134,.16);color:var(--mut)}
+.bd.ok{background:rgba(21,122,67,.14);color:var(--ok)}.bd.soon{background:rgba(201,138,0,.16);color:var(--soon)}.bd.bad{background:rgba(198,40,40,.13);color:var(--bad)}
+.row{display:flex;align-items:center;gap:12px;background:var(--card);border-radius:12px;padding:12px 14px;margin:7px 0;justify-content:space-between;box-shadow:var(--sh)}
+.row input[type=checkbox]{width:26px;height:26px;accent-color:var(--pri2);flex:none}.row span{flex:1}
+input:not([type=checkbox]),textarea,select{width:100%;font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin:5px 0}
+.row select{width:auto;max-width:48%;margin:0;padding:8px}
+.big{width:100%;font:inherit;font-weight:700;background:linear-gradient(135deg,#1347a6,#2f6fe0);color:#fff;border:0;border-radius:14px;padding:15px;margin-top:14px;box-shadow:0 4px 12px rgba(19,71,166,.3)}
+.pill{display:inline-block;font:inherit;font-size:14px;font-weight:600;color:var(--pri);background:var(--card);border:1px solid var(--line);border-radius:20px;padding:7px 14px;margin:7px 7px 0 0;text-decoration:none}
+.pill.on{background:var(--pri2);border-color:var(--pri2);color:#fff}
+.link{font:inherit;background:none;border:0;color:var(--pri);padding:12px 0;font-weight:600}
+.photo{display:block;margin:6px 0}.fix{margin-top:8px}.od{color:var(--bad);font-weight:700}label.mut{display:block;font-size:14px;margin-top:8px}
+details.card>summary,.sec>summary{cursor:pointer;font-weight:600}.sec>summary{padding:12px 4px;font-size:17px}details{margin-top:6px}
+.g4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.chipb{font:inherit;font-size:13px;font-weight:700;text-align:left;border:0;border-radius:12px;padding:9px 10px;background:rgba(21,122,67,.12);color:var(--ok)}.chipb.bad{background:rgba(198,40,40,.1);color:var(--bad)}.chipb small{font-size:12px;font-weight:500;color:inherit}
+.fv table{width:100%;border-collapse:collapse;margin-top:6px}.fv td,.fv th{border:1px solid var(--line);padding:6px;text-align:left;font-size:14px}
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);box-shadow:0 -4px 16px rgba(16,32,64,.06)}
+nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;font:inherit;font-size:11px;color:var(--mut);background:none;border:0;padding:9px 0 10px}
+nav svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--pri);font-weight:700}
+#toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:var(--tx);color:var(--bg);padding:10px 16px;border-radius:20px;font-size:14px;display:none;max-width:90%}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{outline:3px solid var(--pri2);outline-offset:2px}
+#pv{display:none}@media print{body.pr>*:not(#pv){display:none!important}body.pr #pv{display:block;padding:12px;color:#000;background:#fff;font-family:Arial,sans-serif}#pv table{width:100%;border-collapse:collapse}#pv td,#pv th{border:1px solid #444;padding:6px;text-align:left}}
+</style></head><body>
+<header><div class="logo">H</div><div class="hn"><b id="cn">Kingdom Hall</b><small>HallCare</small></div><button id="sp" class="sp" data-a="syncnow" aria-label="Sync status. Tap to sync now">...</button></header>
+<main id="app"></main>
+<nav><button data-a="tab" data-v="home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>Home</button><button data-a="tab" data-v="meet"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4h6v3H9zM7 5H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1h-2M8.5 14l2.5 2.5 4.5-5"/></svg>Checks</button><button data-a="tab" data-v="mtg"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Meetings</button><button data-a="tab" data-v="stock"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10"/></svg>Stock</button><button data-a="tab" data-v="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg>More</button></nav>
+<div id="toast" role="status"></div><div id="pv"></div>
+<script>
+const $=s=>document.querySelector(s);
+const T=`Building|Doors|6
+Building|Entrance/exit floor mats, trash bins and buckets|1
+Building|Exterior inspection, outside walls and ceiling|6
+Building|Cabinets, information board and donation box|6
+Building|Fences and gates|6
+Building|Chairs and tables|6
+Building|Interior inspection, walls, ceilings and floors|6
+Building|Roof covering inspection|12
+Building|Signage, meeting schedules and road sign posts|6
+Building|Storage/maintenance room|1
+Building|Structural inspection|12
+Building|Wet areas|6
+Building|Windows|6
+Building|Pest control inspection and treatment|6
+Building|Fire extinguisher|1
+Civil|Green areas|1
+Civil|Roads, parking area and sidewalks|6
+Civil|Sanitary clean-outs|12
+Civil|Septic tank system|12
+Mechanical|Plumbing system|3
+Mechanical|Domestic cold water|12
+Mechanical|Tissue holder, grab bar, mirror and soap dispenser|3
+Mechanical|Water storage tank|6
+Mechanical|Electric water pump|6
+Mechanical|ACU split type unit (monthly)|1
+Mechanical|ACU split type unit (6 months)|6
+Electrical|Distribution panel|12
+Electrical|Emergency lights|3
+Electrical|Switches and receptacles|12
+Electrical|Exterior lighting|6
+Electrical|Interior lighting|6
+Electrical|Generator (weekly)|w
+Electrical|Generator (yearly)|12
+Electrical|Generator (every 2 years)|24
+Electrical|Fire alarm (3 months)|3
+Electrical|Fire alarm (yearly)|12
+Equipment|Witnessing cart|6
+Equipment|Ladder and hand tools|3
+Equipment|Ceiling fans (outer)|1
+Equipment|Ceiling fans (inner)|12
+Technical|Audio system equipment|3
+Technical|TV/monitor and video projector|3
+Technical|Signal dish|3
+Technical|Laptop/desktop computer|3
+Technical|Printer|3`;
+const HALL_URL='';
+let S=null,tab='home',cur=null,flt='month',pre='';
+try{S=JSON.parse(localStorage.getItem('hallcare'))}catch(e){}
+if(!S)S={names:[],log:[],problems:[],me:''};
+if(!S.tasks){S.tasks=T.split('\n').map((l,i)=>{const[g,n,f]=l.split('|');return{id:i,g,n,f,start:'',end:'',who:'',jha:!/Laptop|Printer|Signage/.test(n),plan:null}});S.log=(S.log||[]).filter(l=>l.task)}
+S.cfg=S.cfg||{name:'',days:[5,0]};S.cfg.cong=S.cfg.cong||['','',''];S.cfg.ng=S.cfg.ng||[4,4,4];S.exp=S.exp||[];S.flags=S.flags||[];S.mtg=S.mtg||[];S.team=S.team||[];S.sched=S.sched||{w:{},m:{}};S.t0=S.t0||Date.now();
+if(!S.stock)S.stock=`Soap or detergent|bottles|2
+Bleach|bottles|2
+Disinfectant|bottles|2
+Toilet tissue|rolls|10
+Trash bags|packs|2
+Brooms|pieces|2
+Mops|pieces|2
+Buckets|pieces|2
+Cleaning cloths|pieces|6
+Air freshener|cans|2
+Light bulbs|pieces|4
+Microphone batteries|pairs|4
+Generator fuel|litres|10`.split('\n').map((l,i)=>{const[n,u,m]=l.split('|');return{id:i+1,n,un:u,q:null,min:+m}});
+S.stock.forEach(i=>{if(typeof i.u=='string'){i.un=i.u;delete i.u}if(!i.un)i.un='pieces'});
+S.cfg.url=HALL_URL||S.cfg.url||'';
+const toast=m=>{const t=$('#toast');t.textContent=m;t.style.display='block';clearTimeout(t.h);t.h=setTimeout(()=>t.style.display='none',3000)};
+let st_,at_;const save=q=>{if(!q)S.sv=Date.now();setSp();try{localStorage.setItem('hallcare',JSON.stringify(S))}catch(e){toast('Could not save. Phone storage may be full.')}if(!q){clearTimeout(st_);st_=setTimeout(sync,1500);clearTimeout(at_);at_=setTimeout(alarms,2500)}};
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const money=n=>'GH₵ '+(+n||0).toLocaleString('en-GB',{maximumFractionDigits:2});
+const mon=t=>new Date(t).toLocaleString('en-GB',{month:'short',year:'numeric'});
+const fmt=t=>new Date(t).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const loc=d=>new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,16);
+const shift=(s,f)=>{const d=new Date(s);f=='w'?d.setDate(d.getDate()+7):d.setMonth(d.getMonth()+ +f);return loc(d)};
+const fl=f=>f=='w'?'Weekly':f==1?'Monthly':f==12?'Yearly':f==24?'Every 2 years':'Every '+f+' months';
+const fc=f=>f=='w'?'Weekly':f==1?'Monthly':f==3?'Q':f==6?'H':'Yearly';
+function st(t){if(!t.end)return{c:'grey',t:'Not scheduled yet'};const df=new Date(t.end)-Date.now();
+ if(df<0)return{c:'bad',t:'Finish-by time passed: '+fmt(t.end)};
+ if(df<3*864e5)return{c:'soon',t:'Finish by '+fmt(t.end)};return{c:'ok',t:'Finish by '+fmt(t.end)}}
+function nameField(){return `<input id="who" list="nm" placeholder="Type your name" value="${esc(S.me)}" autocomplete="off"><datalist id="nm">${allNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`}
+function remember(n){S.me=n;if(!S.names.some(x=>x.toLowerCase()==n.toLowerCase()))S.names.push(n)}
+function shrink(f){return new Promise(r=>{const i=new Image();i.onload=()=>{const k=Math.min(1,640/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);r(c.toDataURL('image/jpeg',.6))};i.onerror=()=>r('');i.src=URL.createObjectURL(f)})}
+const SEC=[['Weekly',x=>x=='w'],['Monthly',x=>x==1],['Every 3 months',x=>x==3],['Every 6 months',x=>x==6],['Yearly',x=>x==12||x==24]];
+const sst=i=>i.q==null?{c:'grey',t:'Count needed'}:i.q<=0?{c:'bad',t:'Out of stock'}:i.q<=i.min?{c:'soon',t:'Running low'}:{c:'ok',t:'In stock'};
+const tcard=({t,s})=>`<button class="card ${s.c}" data-a="open" data-id="${t.id}"><span class="chip ${fc(t.f)}">${fl(t.f)}</span><b>${esc(t.n)}</b><small>${t.g}${t.who?', '+esc(t.who):''}</small><small class="s">${s.t}</small></button>`;
+function spent(){const m=mon(Date.now());return S.exp.filter(e=>mon(e.t)==m).reduce((a,e)=>a+e.amt,0)+S.problems.filter(p=>p.status=='Solved'&&mon(p.fixedT)==m).reduce((a,p)=>a+p.cost,0)}
+function home(){const L=S.tasks.map(t=>({t,s:st(t)})),over=L.filter(x=>x.s.c=='bad').length,low=S.stock.filter(i=>['bad','soon'].includes(sst(i).c)).length,open=S.problems.filter(p=>p.status=='Open').length;
+ return hsel()+attn()+today()+missedHtml()+`<div class="stats"><div class="kp"><b class="${over?'bad':''}">${over}</b><span>Overdue tasks</span></div><div class="kp"><b class="${low?'bad':''}">${low}</b><span>Low or out of stock</span></div><div class="kp"><b>${open}</b><span>Open problems</span></div><div class="kp"><b>${money(spent())}</b><span>Spent this month</span></div></div><div><button class="pill" data-a="tab" data-v="prob">Report a problem</button><button class="pill" data-a="tab" data-v="forms">Forms and printing</button></div>`+
+ SEC.map(([n,f])=>{const A=L.filter(x=>f(x.t.f)).sort((a,b)=>(a.t.end||'9')<(b.t.end||'9')?-1:1),o=A.filter(x=>x.s.c=='bad').length;
+ return `<details class="sec" ${o?'open':''}><summary><b>${n}</b> <span class="mut">${A.length} tasks</span> ${o?`<span class="od">${o} overdue</span>`:''}</summary>${A.map(tcard).join('')}</details>`}).join('')+
+ `<p class="mut">${syncLine()}</p>`}
+function task(){const t=S.tasks[cur],p=t.plan;
+ return `<button class="link" data-a="back">Back</button><h2>${esc(t.n)}</h2><small>${t.g}. ${fl(t.f)}</small><h3>Schedule</h3><label class="mut">Start</label><input type="datetime-local" id="ts" value="${t.start}"><label class="mut">Finish by</label><input type="datetime-local" id="te" value="${t.end}"><label class="mut">Assigned to</label><input id="asg" list="nm" value="${esc(t.who)}" placeholder="Name" autocomplete="off"><label class="row"><span>Safety plan required for this task</span><input type="checkbox" id="tj" ${t.jha?'checked':''}></label><button class="big" data-a="sched">Save schedule</button>`+
+ (t.jha?`<h3>Safety plan (job hazard analysis)</h3><p class="mut">Fill this in before the work starts. It is kept with the record.${p?' Saved '+fmt(p.at)+' by '+esc(p.by)+'.':''}</p><textarea id="p1" rows="3" placeholder="Job steps">${esc(p&&p.steps)}</textarea><textarea id="p2" rows="3" placeholder="Hazards">${esc(p&&p.haz)}</textarea><textarea id="p3" rows="3" placeholder="Control methods: remove, replace, safer tools, rules, protective gear">${esc(p&&p.ctl)}</textarea><input id="p4" placeholder="Emergency number" value="${esc(p&&p.em)}"><button class="big" data-a="plan">Save safety plan</button>`:'')+
+ `<h3>Finish the task</h3>${nameField()}<button class="big" data-a="done">Mark done</button><button class="pill" data-a="rep">Report a problem on this task</button>`}
+function prob(){const v=pre;pre='';return `<h2>Report a problem</h2><textarea id="pt" rows="3" placeholder="What did you see, and where?">${esc(v?v+': ':'')}</textarea><label class="photo mut">Add a photo<input type="file" id="pf" accept="image/*" capture="environment"></label>${nameField()}<button class="big" data-a="addp">Send report</button><h2>Reports</h2>`+
+ (S.problems.length?S.problems.slice().reverse().map(p=>`<div class="card ${p.status=='Open'?'bad':'ok'}"><b>${esc(p.text)}</b><small>${esc(p.by)}, ${fmt(p.t)}</small><small class="s">${p.status}${p.status=='Solved'?'. Cost '+money(p.cost):''}</small>${p.photo?`<img src="${p.photo}" alt="Photo of the problem">`:''}<button class="pill" data-a="ppdf" data-id="${p.id}">Save PDF</button>${p.status=='Open'?`<button class="pill" data-a="sol" data-id="${p.id}">Mark solved</button><div class="fix" id="f${p.id}" hidden><input type="number" inputmode="decimal" min="0" placeholder="Amount spent (GH₵)"><button class="pill" data-a="fix" data-id="${p.id}">Save</button></div>`:''}</div>`).join(''):'<p class="mut">No problems reported yet.</p>')}
+const kk=t=>{const d=new Date(t);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')};
+function stock(){return `<h2>Stock</h2><p class="mut">Tap an item to set the count, record use, or record a purchase.</p>`+S.stock.map(i=>{const s=sst(i);return `<div class="card ${s.c}"><button class="link" data-a="sopen" data-id="${i.id}" style="width:100%;text-align:left;padding:0"><b>${esc(i.n)}</b><small>${i.q==null?'':i.q+' '+esc(i.un)+', '}reorder at ${i.min}${i.at?', updated '+fmt(i.at):''}</small><small class="s">${s.t}</small></button><div class="fix" id="s${i.id}" hidden><input type="number" inputmode="decimal" min="0" placeholder="Quantity"><input type="number" inputmode="decimal" min="0" placeholder="Amount spent in GH₵ (for Bought)"><button class="pill" data-a="sset" data-id="${i.id}">Set count</button><button class="pill" data-a="sused" data-id="${i.id}">Used</button><button class="pill" data-a="sbuy" data-id="${i.id}">Bought</button></div></div>`}).join('')+`<h3>Add an item</h3><input id="sn" placeholder="Item name"><input id="su" placeholder="Unit (bottles, rolls, litres)"><input id="sm" type="number" inputmode="decimal" placeholder="Reorder level"><button class="big" data-a="sadd">Add item</button>`}
+function hist(){const M={},g=t=>M[kk(t)]=M[kk(t)]||{t,ex:[],fx:[],lg:[],tot:0};
+ S.exp.forEach(e=>{const m=g(e.t);m.ex.push(e);m.tot+=e.amt});
+ S.problems.filter(p=>p.status=='Solved').forEach(p=>{const m=g(p.fixedT);m.fx.push(p);m.tot+=p.cost});
+ S.log.forEach(l=>g(l.t).lg.push(l));g(Date.now());
+ return `<h2>Add an expense</h2><input id="ew" placeholder="What was it for?"><input id="ea" type="number" inputmode="decimal" min="0" placeholder="Amount (GH₵)"><button class="big" data-a="eadd">Save expense</button><h2>Months</h2>`+
+ Object.keys(M).sort().reverse().map(k=>{const m=M[k],td=m.lg.filter(l=>l.kind!='meet');return `<details class="card" ${k==kk(Date.now())?'open':''}><summary><b>${mon(m.t)}</b>, ${money(m.tot)} spent</summary><small>${m.fx.length} problems fixed, ${td.length} tasks done, ${m.lg.length-td.length} meeting checklists</small>`+
+ m.ex.map(e=>`<small>${fmt(e.t)}: ${esc(e.what)}, ${money(e.amt)}</small>`).join('')+m.fx.map(p=>`<small>Fixed: ${esc(p.text)}, ${money(p.cost)}</small>`).join('')+
+ m.lg.slice().reverse().map(l=>`<small>${fmt(l.t)}: ${esc(l.task)}, ${esc(l.by)}${l.total?`, ${l.done} of ${l.total} ticked`:''}${l.note?'. '+esc(l.note):''}</small>${l.kind=='meet'?`<button class="pill" data-a="pdf" data-k="${l.t}">Save PDF</button>`:''}${l.plan?`<details><summary class="mut">Safety plan</summary><small>Steps: ${esc(l.plan.steps)}</small><small>Hazards: ${esc(l.plan.haz)}</small><small>Controls: ${esc(l.plan.ctl)}</small><small>Emergency: ${esc(l.plan.em)}. By ${esc(l.plan.by)}, ${fmt(l.plan.at)}</small></details>`:''}`).join('')+`</details>`}).join('')}
+const MI={'Cleaning|Before':['Litter picked up around the hall and discarded properly','Louvers, vent blocks or shutters cleaned; benches and furniture dusted','Toilets checked for water flow, toilet paper and hand soap, and restocked'],
+'Cleaning|After':['Entire floor swept and litter discarded (mopped with clean water and detergent if tiled)','Sinks, urinals and toilets washed with soapy water and disinfectant; toilet floor mopped','Toilet door handles cleaned with disinfectant','Rags and dusters washed, dried, folded and returned to storage'],
+'Monthly|After':['Dirt removed from ceiling area; T&G ceiling cleaned','Light fixtures, fans and furniture cleaned with a damp cloth','Vent blocks, louvers or shutters and frames washed; damage reported','Walls cleaned, around light switches and above door and window levels','Hall floor washed with clean soapy water (mopped only, if tiled)','Toilet areas washed out with water, soap and bleach, from the top down','Toilet door handles cleaned with disinfectant','Flowers trimmed, grassy areas weeded, soil topped up','Gutters cleaned and stagnant water drained around the hall','Storage area kept clean, organised and stocked by the assigned brother'],
+'Sound|Before':['Microphones working, batteries okay','Speakers working','TV or screen on and clear','Cables connected','Recording or streaming ready','Volume tested','Power or generator ready'],
+'Sound|After':['Microphones switched off and stored','TV and sound equipment off','Cables put away','Equipment locked away','Any fault noted below']};
+let mv={role:'Cleaning',phase:'Before'};const dk=()=>new Date().toDateString();
+const cg=()=>{const c=(S.cfg.cong||[]).filter(Boolean);return c.length?c:['']};
+function cs(){const C=cg();mv.cong=mv.cong||C[0];return C.length>1?'<div>'+C.map(c=>`<button class="pill ${mv.cong==c?'on':''}" data-a="mset" data-k="cong" data-v="${esc(c)}">${esc(c)}</button>`).join('')+'</div>':''}
+let hc='';
+function hsel(){const C=cg().filter(Boolean);return C.length>1?'<div>'+['',...C].map(c=>`<button class="pill ${hc==c?'on':''}" data-a="hsel" data-v="${esc(c)}">${c?esc(c):'All congregations'}</button>`).join('')+'</div>':''}
+function today(){if(!S.cfg.days.includes(new Date().getDay()))return '';
+ const C=cg().filter(c=>!hc||c==hc),fd=(c,r,p)=>S.log.find(x=>x.kind=='meet'&&x.day==dk()&&x.role==r&&x.phase==p&&(x.cong||'')==c);
+ return '<h2>Today’s meeting checks</h2>'+C.map(c=>{const cells=['Cleaning','Sound'].flatMap(r=>['Before','After'].map(p=>({r,p,l:fd(c,r,p)}))),n=cells.filter(x=>x.l).length;
+  return `<div class="card ${n==4?'ok':'bad'}"><b>${c?esc(c):'This meeting'}</b><small>${n} of 4 checks done</small><div class="g4">${cells.map(x=>`<button class="chipb ${x.l?'ok':'bad'}" data-a="goto" data-r="${x.r}" data-p="${x.p}" data-c="${esc(c)}">${x.r}, ${x.p.toLowerCase()}<small>${x.l?'Done, '+esc(x.l.by)+' '+tm(x.l.t):'Not done yet'}</small></button>`).join('')}</div></div>`}).join('')}
+const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+const wk=d=>d.getMonth()+'-'+Math.min(5,Math.ceil(d.getDate()/7));
+function missed(){const o=[],n=new Date(),st=new Date(new Date(S.t0).toDateString());for(let k=1;k<=14;k++){const x=new Date(n.getFullYear(),n.getMonth(),n.getDate()-k);if(x<st||!S.cfg.days.includes(x.getDay()))continue;
+ cg().forEach(c=>['Cleaning','Sound'].forEach(r=>{if(!S.log.some(l=>l.kind=='meet'&&l.day==x.toDateString()&&l.role==r&&l.phase=='After'&&(l.cong||'')==c))o.push({id:x.toDateString()+'|'+c+'|'+r,d:x,c,r})}))}return o}
+const iso=d=>loc(d).slice(0,10),mon1=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const gcount=c=>(S.cfg.ng||[])[S.cfg.cong.indexOf(c)]||4,cgrp=c=>{const g=(S.sched.w[c||'']||{})[iso(mon1(new Date()))];return g?'Group '+g:''},mcong=d=>S.sched.m[iso(d).slice(0,7)]||'';
+const mondays=(y,m)=>{const o=[],d=new Date(y,m,1);while(d.getMonth()==m){if(d.getDay()==1)o.push(new Date(d));d.setDate(d.getDate()+1)}return o};
+let sc=0,sy=new Date().getFullYear();const scn=()=>cg()[Math.min(sc,cg().length-1)]||'';
+function missedHtml(){const n=new Date(),M=missed().filter(m=>!hc||m.c==hc),cm=mcong(n),gl=cg().filter(c=>!hc||c==hc).map(c=>{const g=cgrp(c);return g?'<b>'+(c?esc(c)+': ':'')+g+'</b>':''}).filter(Boolean);
+ return (gl.length||cm?`<p class="mut">${gl.length?'This week’s cleaning group: '+gl.join(', ')+'. ':''}${cm?'This month’s cleaning: <b>'+esc(cm)+'</b>.':''}</p>`:'')+(M.length?'<h2>Not done</h2>'+M.map(m=>{const f=S.flags.find(x=>x.id==m.id)||{notes:[]};
+ return `<div class="card bad"><b>${m.c?esc(m.c)+': ':''}${m.r}, after the meeting</b><small class="s">Not done on ${m.d.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'short'})}</small>${f.notes.map(x=>`<small>${esc(x.by)}, ${fmt(x.t)}: ${esc(x.txt)}</small>`).join('')}<input placeholder="Your name" value="${esc(S.me)}"><input placeholder="Question or reason"><button class="pill" data-a="fnote" data-id="${esc(m.id)}">Add note</button></div>`}).join(''):'')}
+function meet(){const mo=mv.role=='Monthly',K=mo?'Monthly|After':mv.role+'|'+mv.phase,L=MI[K],rep=S.log.filter(l=>l.kind=='meet').slice(-8).reverse(),n=new Date(),sg=mo?mcong(n):cgrp(mv.cong);
+ return `<h2>Meeting checklist</h2>${cs()}<div>${['Cleaning','Sound','Monthly'].map(r=>`<button class="pill ${mv.role==r?'on':''}" data-a="mset" data-k="role" data-v="${r}">${r=='Monthly'?'Monthly cleaning':r}</button>`).join('')}</div>`+
+ (mo?'':`<div>${['Before','After'].map(p=>`<button class="pill ${mv.phase==p?'on':''}" data-a="mset" data-k="phase" data-v="${p}">${p} the meeting</button>`).join('')}</div>`)+
+ (mv.role!='Sound'?`<label class="mut">${mo?'Congregation or field service group':'Field service group'}</label><input id="grp" value="${esc(sg)}" placeholder="Group">`:'')+
+ L.map(i=>`<label class="row"><span>${i}</span><input type="checkbox" class="tk"></label>`).join('')+
+ `<h3>${mv.phase=='After'||mo?'What happened and notes':'Notes'} (optional)</h3>`+(mv.role=='Sound'?['All working','TV worked','Sound okay','Problem found'].map(c=>`<button class="pill" data-a="chip">${c}</button>`).join(''):'')+`<textarea id="note" rows="3"></textarea><label class="mut">${mo?'First elder (name or initials)':mv.role=='Cleaning'?'Group overseer or assistant (name or initials)':'Your name'}</label>${nameField()}`+(mo?'<label class="mut">Second elder</label><input id="who2" list="nm">':'')+
+ `<button class="big" data-a="msub">Save checklist</button><button class="pill" data-a="mrep">Report a problem</button><h2>Latest reports</h2>`+
+ (rep.length?rep.map(l=>`<div class="card ${l.done==l.total?'ok':'soon'}"><b>${esc(l.task)}</b><small>${fmt(l.t)}, ${esc(l.by)}${l.grp?', '+esc(l.grp):''}, ${l.done} of ${l.total} ticked</small>${l.note?`<small>${esc(l.note)}</small>`:''}<button class="pill" data-a="pdf" data-k="${l.t}">Save PDF</button></div>`).join(''):'<p class="mut">No reports yet.</p>')}
+let openM=0;
+const LN=()=>{const C=window.Capacitor;return C&&C.isNativePlatform&&C.isNativePlatform()&&C.Plugins&&C.Plugins.LocalNotifications};
+const hid=k=>{let h=7;for(const c of k)h=(h*31+c.charCodeAt(0))|0;return Math.abs(h)%2147483000+1};
+function planned(){const o=[],now=Date.now(),add=(k,at,title,body)=>{at=new Date(at);if(at>now)o.push({id:hid(k+'|'+at.getTime()),title,body,schedule:{at,allowWhileIdle:true},channelId:'hall'})};
+ S.tasks.forEach(t=>{if(t.end){const e=new Date(t.end);add('t'+t.id+'a',e-864e5,'Due tomorrow',t.n);add('t'+t.id+'b',e,'Finish-by time now',t.n)}});
+ S.mtg.forEach(m=>{add('m'+m.id,new Date(m.t)-36e5,'Meeting in 1 hour',m.title);m.fu.forEach(f=>{if(!f.done&&f.due){const b=f.txt+(f.who?' ('+f.who+')':'');add('f'+f.id+'a',new Date(f.due)-36e5,'Follow-up due in 1 hour',b);add('f'+f.id+'b',f.due,'Follow-up due now',b)}})});
+ for(let d=0;d<14;d++){const x=new Date();x.setDate(x.getDate()+d);if(!S.cfg.days.includes(x.getDay()))continue;const mk=h=>{const[a,b]=h.split(':');return new Date(x.getFullYear(),x.getMonth(),x.getDate(),+a,+b)};
+  add('b'+x.toDateString(),mk(S.cfg.bt||'07:30'),'Meeting day','Do the before-meeting checks: sound and cleaning');add('c'+x.toDateString(),mk(S.cfg.at||'13:00'),'After the meeting','Do the after-meeting checks and report what happened')}
+ return o.sort((a,b)=>a.schedule.at-b.schedule.at).slice(0,200)}
+async function alarms(){const L=LN();if(!L)return;try{let p=await L.checkPermissions();if(p.display!='granted')p=await L.requestPermissions();if(p.display!='granted')return;
+ try{await L.createChannel({id:'hall',name:'HallCare alarms',importance:5,visibility:1,vibration:true})}catch(e){}
+ if(L.checkExactNotificationSetting){try{const x=await L.checkExactNotificationSetting();if(x.exact_alarm!='granted'&&!S.exAsk){S.exAsk=1;save(true);await L.changeExactNotificationSetting()}}catch(e){}}
+ const pd=await L.getPending();if(pd.notifications.length)await L.cancel({notifications:pd.notifications.map(n=>({id:n.id}))});
+ const P=planned();if(P.length)await L.schedule({notifications:P})}catch(e){S.err2=String(e)}}
+function attn(){const L=[],now=Date.now(),pl=(n,w)=>n+' '+w+(n>1?'s':'');const o=S.tasks.filter(t=>t.end&&new Date(t.end)<now).length,mi=missed().length,lw=S.stock.filter(i=>['bad','soon'].includes(sst(i).c)).length,op=S.problems.filter(p=>p.status=='Open').length,fu=S.mtg.reduce((a,m)=>a+m.fu.filter(f=>!f.done&&new Date(f.due)<now).length,0);
+ if(o)L.push(pl(o,'task')+' overdue');if(mi)L.push(pl(mi,'meeting check')+' not done');if(fu)L.push(pl(fu,'follow-up')+' overdue');if(lw)L.push(pl(lw,'stock item')+' low or out');if(op)L.push(pl(op,'open problem'));
+ return L.length?`<div class="card bad"><b>Needs attention</b>${L.map(x=>`<small>${x}</small>`).join('')}</div>`:'<div class="card ok"><b>All clear</b><small>Nothing needs attention right now.</small></div>'}
+function mtgs(){const M=S.mtg.slice().sort((a,b)=>a.t<b.t?1:-1);
+ return `<datalist id="nm">${allNames().map(n=>`<option value="${esc(n)}">`).join('')}</datalist><h2>Committee meetings</h2><input id="mt" placeholder="Meeting title" value="Operating committee meeting"><input id="md" type="datetime-local"><input id="mp" placeholder="Place"><button class="big" data-a="madd">Schedule meeting</button><h2>Meeting history</h2>`+
+ (M.length?M.map(m=>`<details class="card ${new Date(m.t)>new Date()?'soon':'ok'}" ${m.id==openM?'open':''}><summary><b>${esc(m.title)}</b>, ${fmt(m.t)}</summary><small>${esc(m.place)}</small><textarea rows="3" placeholder="What was discussed and decided">${esc(m.minutes)}</textarea><button class="pill" data-a="msave" data-id="${m.id}">Save minutes</button><h3>Follow-ups</h3>`+
+ m.fu.map(f=>`<label class="row"><span>${esc(f.txt)}<small class="${!f.done&&new Date(f.due)<new Date()?'od':''}">${esc(f.who)}${f.who?', ':''}due ${fmt(f.due)}${f.done?', done':''}</small></span><input type="checkbox" data-a="fdone" data-id="${m.id}" data-f="${f.id}" ${f.done?'checked':''}></label>`).join('')+
+ `<div><input placeholder="New follow-up"><input list="nm" placeholder="Who will do it"><input type="datetime-local"><button class="pill" data-a="fadd" data-id="${m.id}">Add follow-up</button></div></details>`).join(''):'<p class="mut">No meetings yet.</p>')}
+function readSched(){const cn=scn(),W=S.sched.w[cn]=S.sched.w[cn]||{};document.querySelectorAll('.sw').forEach(x=>{if(x.value)W[x.dataset.k]=x.value;else delete W[x.dataset.k]});document.querySelectorAll('.sm').forEach(x=>{if(x.value)S.sched.m[x.dataset.k]=x.value;else delete S.sched.m[x.dataset.k]})}
+function sched(){const C=cg(),cn=scn(),G=gcount(cn),W=S.sched.w[cn]||{},op=(v,n)=>'<option value="">Not set</option>'+Array.from({length:n},(_,i)=>`<option value="${i+1}" ${v==i+1?'selected':''}>Group ${i+1}</option>`).join('');
+ return `<button class="link" data-a="tab" data-v="set">Back</button><h2>Cleaning schedule</h2>`+(C.length>1?'<div>'+C.map((c,i)=>`<button class="pill ${c==cn?'on':''}" data-a="scg" data-v="${i}">${esc(c)}</button>`).join('')+'</div>':'')+`<div>${[sy-1,sy,sy+1].map(y=>`<button class="pill ${y==sy?'on':''}" data-a="syr" data-v="${y}">${y}</button>`).join('')}</div><p class="mut">Weekly: choose the field service group for each week. This list is for ${esc(cn||'your congregation')}, which has ${G} groups (change the number in Settings).</p>`+
+ MN.map((m,mi)=>`<h3>${m}</h3>`+mondays(sy,mi).map(d=>`<label class="row"><span>Week of ${d.getDate()} ${m.slice(0,3)}</span><select class="sw" data-k="${iso(d)}">${op(W[iso(d)],G)}</select></label>`).join('')).join('')+
+ `<h2>Monthly cleaning (all congregations)</h2>`+MN.map((m,mi)=>{const k=sy+'-'+String(mi+1).padStart(2,'0');return `<label class="row"><span>${m}</span><select class="sm" data-k="${k}"><option value="">Not set</option>${C.filter(Boolean).map(c=>`<option ${S.sched.m[k]==c?'selected':''}>${esc(c)}</option>`).join('')}</select></label>`}).join('')+
+ `<button class="big" data-a="savesched">Save schedule</button><button class="pill" data-a="spdf">Print this schedule</button>`}
+function schedPdf(cn,y){const W=S.sched.w[cn]||{},rows=MN.map((m,mi)=>{const ds=mondays(y,mi);return `<tr><td><b>${m}</b></td>${[0,1,2,3,4].map(i=>{const d=ds[i];if(!d)return '<td></td>';const g=W[iso(d)];return `<td>${g?'Group '+g:''}<br><small>${d.getDate()} ${m.slice(0,3)}</small></td>`}).join('')}</tr>`}).join('');
+ const mr=MN.map((m,mi)=>`<td>${esc(S.sched.m[y+'-'+String(mi+1).padStart(2,'0')]||'')}</td>`).join(''),li=a=>'<ul>'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>';
+ return `<h2 style="text-align:center">CONGREGATION WEEKLY / MONTHLY CLEANING SCHEDULE</h2><p><b>${esc(S.cfg.name||'Kingdom Hall')}</b>${cn?'. Congregation: <b>'+esc(cn)+'</b>':''}. Year: <b>${y}</b></p><h3>Weekly schedule: a field service group is assigned to each week</h3><table><tr><th>Month</th><th>1st week</th><th>2nd week</th><th>3rd week</th><th>4th week</th><th>5th week</th></tr>${rows}</table><h3>Monthly schedule: congregation responsible for the monthly cleaning</h3><table style="font-size:11px"><tr>${MN.map(m=>`<th>${m.slice(0,3)}</th>`).join('')}</tr><tr>${mr}</tr></table>`+
+ '<h3>Weekly tasks</h3>'+li(['Pick up waste paper, plastic and other trash around the Hall. Put all trash in the outside covered trash bin. Each week, burn or carry the trash to the garbage dump site.','Clean all louvers, vent blocks or wooden shutters, and dust benches and other furniture before the start of each meeting.','Check toilets (water flow, toilet paper and hand soap) before the start of each meeting.','Sweep the entire floor after each meeting and put the dirt in the trash bin. Mop the floor if tiled. Use clean soapy water with detergent to wash sinks, urinals, toilets and the toilet floor. Wash, dry and fold neatly all rags, dusters and towels used, and return them to storage.','Clean toilet door handles with disinfectant.'])+
+ '<h3>Monthly activities</h3>'+li(['Clean the upper areas first, before the chairs and floor. Remove spider webs and dust from the trusses. Clean all light fixtures, fans and furniture.','Clean all vent blocks, louver windows, burglar bars, frames and wooden shutters. Repair or replace any damage within the next week.','Clean walls with a damp cloth, especially around light switches and handles and above door and window levels.','Repair or replace faulty switches, bulbs, locks, handles, furniture and doors.','Cut and weed grass on the property at least once a month. Trim flower bushes and top up soil in flower pots or beds.','Clean or remove dirt and garbage from gutters. Drain stagnant water around the Hall. Thoroughly clean the toilets.','Wash the Kingdom Hall floor with clean soapy water, changing the water several times. In the dry season this may be needed twice a month.','Restock cleaning materials to last at least another full month. A responsible brother should keep the storage area neat and in order.'])+
+ '<p>The coordinator of the body of elders should ensure that this schedule is posted on the announcement board and kept up to date.</p>'}
+function printDoc(h){$('#pv').innerHTML=h;document.body.classList.add('pr');setTimeout(()=>{window.print();setTimeout(()=>document.body.classList.remove('pr'),600)},150)}
+const dstr=t=>new Date(t).toLocaleString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric',hour:'2-digit',minute:'2-digit'});
+function logPdf(l){const L=MI[l.key]||[];return `<h2>${esc(S.cfg.name||'Kingdom Hall')}</h2><h3>${esc(l.task)}</h3><p>${l.cong?'Congregation: '+esc(l.cong)+'<br>':''}${l.grp?'Group: '+esc(l.grp)+'<br>':''}Date: ${dstr(l.t)}<br>Signed: ${esc(l.by)}${l.by2?' and '+esc(l.by2):''}</p><table><tr><th>Task</th><th>Yes</th><th>No</th></tr>${L.map((x,i)=>`<tr><td>${esc(x)}</td><td>${l.its&&l.its[i]?'✔':''}</td><td>${l.its&&!l.its[i]?'✘':''}</td></tr>`).join('')}</table><p>Notes: ${esc(l.note)}</p>`}
+function probPdf(p){return `<h2>${esc(S.cfg.name||'Kingdom Hall')}</h2><h3>Problem report</h3><p>Reported by ${esc(p.by)}, ${dstr(p.t)}<br>Status: ${p.status}${p.status=='Solved'?'. Cost '+money(p.cost)+', fixed '+dstr(p.fixedT):''}</p><p>${esc(p.text)}</p>${p.photo?`<img src="${p.photo}" style="max-width:100%">`:''}`}
+function set(){return `<button class="link" data-a="tab" data-v="home">Back</button><h2>Settings</h2><label class="mut">Kingdom Hall or committee name</label><input id="cfn" value="${esc(S.cfg.name)}" placeholder="Hall name"><label class="mut">Congregations that use this hall, and how many field service groups each has</label>${S.cfg.cong.map((c,i)=>`<div style="display:flex;gap:6px"><input class="cgi" value="${esc(c)}" placeholder="Congregation ${i+1}"><input class="cgn" type="number" min="1" max="30" value="${(S.cfg.ng||[])[i]||4}" style="width:84px" aria-label="Number of groups" placeholder="Groups"><button class="pill" data-a="cgdel" data-i="${i}">Remove</button></div>`).join('')}<button class="pill" data-a="cgadd">Add a congregation</button><h3>Meeting days</h3>`+['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].map((d,i)=>`<label class="row"><span>${d}</span><input type="checkbox" class="md" data-i="${i}" ${S.cfg.days.includes(i)?'checked':''}></label>`).join('')+`<h3>Reminders (Android app)</h3><label class="mut">Before-meeting reminder time</label><input id="bt" type="time" value="${S.cfg.bt||'07:30'}"><label class="mut">After-meeting reminder time</label><input id="at2" type="time" value="${S.cfg.at||'13:00'}"><button class="pill" data-a="atest">Test alarm</button><h3>Shared data</h3><label class="mut">Sheet link (ends with /exec)</label><input id="sl" value="${esc(S.cfg.url||'')}" placeholder="https://script.google.com/macros/s/.../exec"><label class="mut">Hall access code</label><input id="sc" value="${esc(S.cfg.code||'')}"><p class="mut">${S.ls?'Last synced '+fmt(S.ls):'Not synced yet'}</p><button class="pill" data-a="sync">Sync now</button><button class="pill" data-a="ping">Test connection</button><button class="pill" data-a="tab" data-v="sched">Cleaning schedule</button><button class="big" data-a="savecfg">Save settings</button><p class="mut">Each congregation sets its own name and meeting days.</p>`}
+const COLS=['tasks','stock','exp','problems','log','flags','mtg','team'],hs=r=>JSON.stringify(r,(k,v)=>k=='u'?undefined:v),key=(c,r)=>c=='log'?r.t+'|'+r.task+'|'+r.by:String(r.id),meta=()=>({names:S.names,cfg:{name:S.cfg.name,days:S.cfg.days,cong:S.cfg.cong,ng:S.cfg.ng,bt:S.cfg.bt,at:S.cfg.at},sched:S.sched});
+function snapInit(){if(S._sn)return;S._sn={};COLS.forEach(c=>S[c].forEach(r=>S._sn[c+'|'+key(c,r)]=hs(r)));S._sn.meta=hs(meta())}
+function stamp(){COLS.forEach(c=>S[c].forEach(r=>{const k=c+'|'+key(c,r),h=hs(r);if(S._sn[k]!==h){r.u=Date.now();S._sn[k]=h}}));const h=hs(meta());if(S._sn.meta!==h){S.metaU=Date.now();S._sn.meta=h}}
+const post=async o=>{const r=await fetch(S.cfg.url,{method:'POST',body:JSON.stringify({code:S.cfg.code,...o})}),t=await r.text();try{return JSON.parse(t)}catch(e){throw 'The link did not answer correctly. In Apps Script open Deploy > Manage deployments and set Who has access to Anyone.'}};
+const tm=t=>new Date(t).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'});
+function syncLine(){const a=S.sv?'Saved on this phone at '+tm(S.sv)+'. ':'';if(!S.cfg.url)return a+'Not connected to the Sheet. Open Settings and paste the Sheet link.';if(!S.cfg.code)return a+'Enter the hall access code in Settings.';return a+(S.ls?'Last synced with the Sheet at '+tm(S.ls)+'.':'Not synced yet.')+(S.err?' Problem: '+esc(S.err):'')}
+function readSet(){S.cfg.name=$('#cfn').value.trim();S.cfg.code=$('#sc').value.trim();S.cfg.url=$('#sl').value.trim()||HALL_URL||'';S.cfg.cong=[...document.querySelectorAll('.cgi')].map(x=>x.value.trim());S.cfg.ng=[...document.querySelectorAll('.cgn')].map(x=>Math.max(1,Math.min(30,parseInt(x.value)||4)));S.cfg.days=[...document.querySelectorAll('.md')].filter(x=>x.checked).map(x=>+x.dataset.i);S.cfg.bt=$('#bt').value||'07:30';S.cfg.at=$('#at2').value||'13:00'}
+let busy=false;
+async function sync(m){if(busy||!S.cfg.url||!S.cfg.code||!navigator.onLine){if(m===true)toast(!S.cfg.url?'Paste the Sheet link in Settings first':!S.cfg.code?'Enter the hall access code in Settings':'No connection');return}
+ if(!/^https:\/\/script\.google\.com\/.+\/exec$/.test(S.cfg.url)){if(m===true)toast('The Sheet link must start with https://script.google.com and end with /exec');return}busy=true;
+ try{stamp();const t0=Date.now();
+  for(const p of S.problems)if((p.photo||'').startsWith('data:')){const r=await post({action:'photo',data:p.photo});if(r.error)throw r.error;p.photo=r.url;p.u=Date.now();S._sn['problems|'+p.id]=hs(p)}
+  const out=[],ls=S.ls||0,first=!S.ls;COLS.forEach(c=>S[c].forEach(r=>{if(first||(r.u||0)>ls)out.push({c,k:key(c,r),j:JSON.stringify(r),u:r.u})}));
+  if(first||(S.metaU||0)>ls)out.push({c:'meta',k:'meta',j:JSON.stringify({...meta(),u:S.metaU||0}),u:S.metaU||0});
+  const r=await post({action:'sync',recs:out,since:S.since||0});if(r.error)throw r.error;
+  let ch=0;r.recs.forEach(x=>{const o=JSON.parse(x.j);if(x.c=='meta'){if(o.u>(S.metaU||0)){S.names=o.names;Object.assign(S.cfg,o.cfg);if(o.sched)S.sched=o.sched;S.metaU=o.u;S._sn.meta=hs(meta());ch++}return}
+   const A=S[x.c],i=A.findIndex(q=>key(x.c,q)==x.k);if(i<0){A.push(o);ch++}else if((o.u||0)>(A[i].u||0)){A[i]=o;ch++}else return;S._sn[x.c+'|'+x.k]=hs(o)});
+  S.since=r.now;S.ls=t0;S.err='';S.net=0;if(r.recs.length)alarms();save(true);if(ch&&!/INPUT|TEXTAREA/.test((document.activeElement||{}).tagName||''))render();if(m===true)toast('Synced')
+ }catch(e){if(typeof e=='string'){S.err=e;S.net=0;if(m===true)toast('Could not sync: '+e)}else{S.err='';S.net=1;if(m===true)toast('No network. Everything is saved on this phone and will sync when the network returns.')}}busy=false;setSp()}
+const allNames=()=>{const o=[];[...S.team.filter(m=>!m.del).map(m=>m.n),...S.names].forEach(n=>{if(n&&!o.some(x=>x.toLowerCase()==n.toLowerCase()))o.push(n)});return o};
+function setSp(){const e=$('#sp');if(!e)return;let c='warn',t='Not synced';if(!S.cfg.url||!S.cfg.code)t='Not connected';else if(!navigator.onLine)t='Offline, saved on phone';else if(S.net)t='No network, will retry';else if(S.err){c='bad';t='Sync problem'}else if(S.ls&&S.sv&&S.sv>S.ls+2000)t='Waiting to sync';else if(S.ls){c='ok';t='Synced '+tm(S.ls)}e.className='sp '+c;e.textContent=t}
+const ROLES=['Operating committee','Cleaning coordinator','Cleaning team','Sound','Maintenance','Stock keeper','Attendant','Other'];
+const ini=n=>n.trim().split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase();
+const ph=p=>{let d=String(p||'').replace(/\D/g,'');if(d.startsWith('0'))d='233'+d.slice(1);return d};
+function more(){const it=[['team','Support team','Everyone helping the operating committee'],['forms','Forms and printing','Checklists, schedules, safety plans, reports'],['prob','Problems and repairs','Report with photos, record repair costs'],['hist','History and expenses','Each month: money spent, fixes, checks'],['sched','Cleaning schedule','Weekly groups and monthly congregation'],['set','Settings','Congregations, meeting days, alarms, Sheet link']];
+ return `<h2>More</h2>`+it.map(([v,t,d])=>`<button class="card" data-a="tab" data-v="${v}"><b>${t}</b><small>${d}</small></button>`).join('')+`<p class="mut">${syncLine()}</p>`}
+function team(){const T=S.team.filter(m=>!m.del).sort((a,b)=>a.n.localeCompare(b.n));
+ return `<button class="link" data-a="tab" data-v="more">Back</button><h2>Support team</h2><p class="mut">${T.length} ${T.length==1?'member':'members'} helping the operating committee.</p>`+
+ (T.length?T.map(m=>`<div class="card mb"><div class="av">${esc(ini(m.n))}</div><div style="flex:1"><b>${esc(m.n)}</b><small>${esc(m.role)}${m.cong?', '+esc(m.cong):''}</small>${m.phone?`<a class="pill" href="tel:+${ph(m.phone)}">Call</a><a class="pill" href="https://wa.me/${ph(m.phone)}">WhatsApp</a>`:''}</div><button class="pill" data-a="tdel" data-id="${m.id}">Remove</button></div>`).join(''):'<p class="mut">No one added yet. Add the brothers and sisters who help.</p>')+
+ `<h3>Add a member</h3><input id="tn" placeholder="Full name"><select id="tr" style="max-width:100%">${ROLES.map(r=>`<option>${r}</option>`).join('')}</select><select id="tc" style="max-width:100%"><option value="">All congregations</option>${cg().filter(Boolean).map(c=>`<option>${esc(c)}</option>`).join('')}</select><input id="tp" type="tel" placeholder="Phone number (optional)"><button class="big" data-a="tadd">Add to team</button>`}
+let ffc='',ffm='';
+const nl=x=>esc(x||'').replace(/\n/g,'<br>');
+function planPdf(l){const p=l.plan||{};return `<h2>${esc(S.cfg.name||'Kingdom Hall')}</h2><h3>Job hazard analysis (safety plan)</h3><p>Task: ${esc(l.task)}<br>Prepared by ${esc(p.by)}, ${dstr(p.at)}<br>Task finished by ${esc(l.by)}, ${dstr(l.t)}</p><table><tr><th>Job steps</th><td>${nl(p.steps)}</td></tr><tr><th>Hazards</th><td>${nl(p.haz)}</td></tr><tr><th>Control methods</th><td>${nl(p.ctl)}</td></tr><tr><th>Emergency number</th><td>${esc(p.em)}</td></tr></table>`}
+const logDoc=l=>l.kind=='meet'?logPdf(l):planPdf(l);
+function forms(){const C=cg().filter(Boolean),ms=[...new Set(S.log.map(l=>kk(l.t)))].sort().reverse().slice(0,6),
+ meets=S.log.filter(l=>l.kind=='meet'&&(!ffc||(l.cong||'')==ffc)&&(!ffm||kk(l.t)==ffm)).slice().reverse(),plans=S.log.filter(l=>l.plan&&(!ffm||kk(l.t)==ffm)).slice().reverse(),pr=S.problems.filter(p=>!ffm||kk(p.t)==ffm).slice().reverse();
+ const pil=(k,v,t,on)=>`<button class="pill ${on?'on':''}" data-a="ffilt" data-k="${k}" data-v="${esc(v)}">${esc(t)}</button>`;
+ return `<button class="link" data-a="tab" data-v="more">Back</button><h2>Forms and printing</h2>`+(C.length>1?'<div>'+pil('c','','All congregations',!ffc)+C.map(c=>pil('c',c,c,ffc==c)).join('')+'</div>':'')+`<div>${pil('m','','All months',!ffm)}${ms.map(k=>pil('m',k,mon(S.log.find(l=>kk(l.t)==k).t),ffm==k)).join('')}</div>`+
+ `<h3>Cleaning schedules for the notice board</h3>`+(C.length?C:['']).map(c=>`<button class="pill" data-a="spdf2" data-c="${esc(c)}">Print ${esc(c||'schedule')}</button>`).join('')+
+ `<h3>Checklists</h3>`+(meets.length?meets.map(l=>`<div class="card ${l.done==l.total?'ok':'soon'}"><b>${esc(l.task)}</b><small>${fmt(l.t)}, ${esc(l.by)}${l.by2?' and '+esc(l.by2):''}${l.grp?', '+esc(l.grp):''}</small><span class="bd ${l.done==l.total?'ok':'soon'}">${l.done} of ${l.total} ticked</span><details><summary class="mut">View form</summary><div class="fv">${logPdf(l)}</div></details><button class="pill" data-a="pdf" data-k="${l.t}">Print or save PDF</button></div>`).join(''):'<p class="mut">No checklists saved for this selection.</p>')+
+ `<h3>Safety plans</h3>`+(plans.length?plans.map(l=>`<div class="card ok"><b>${esc(l.task)}</b><small>${fmt(l.t)}, ${esc(l.by)}</small><details><summary class="mut">View plan</summary><div class="fv">${planPdf(l)}</div></details><button class="pill" data-a="pdf" data-k="${l.t}">Print or save PDF</button></div>`).join(''):'<p class="mut">No safety plans saved yet.</p>')+
+ `<h3>Problem reports</h3>`+(pr.length?pr.map(p=>`<div class="card ${p.status=='Open'?'bad':'ok'}"><b>${esc(p.text)}</b><small>${fmt(p.t)}, ${esc(p.by)}</small><span class="bd ${p.status=='Open'?'bad':'ok'}">${p.status}</span><button class="pill" data-a="ppdf" data-id="${p.id}">Print or save PDF</button></div>`).join(''):'<p class="mut">No problem reports.</p>')}
+function render(){$('#cn').textContent=S.cfg.name||'Kingdom Hall';$('#app').innerHTML=cur!==null?task():{home,meet,mtg:mtgs,stock,prob,hist,set,sched,more,team,forms}[tab]();const nt=['home','meet','mtg','stock'].includes(tab)?tab:'more';document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==nt));setSp();window.scrollTo(0,0)}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,t=cur!==null?S.tasks[cur]:null;
+ if(a=='tab'){tab=b.dataset.v;cur=null}
+ else if(a=='sopen'){const d=$('#s'+b.dataset.id);d.hidden=!d.hidden;return}
+ else if(['sset','sused','sbuy'].includes(a)){const i=S.stock.find(x=>x.id==b.dataset.id),[q,m]=[...b.parentElement.querySelectorAll('input')].map(x=>parseFloat(x.value));
+  if(isNaN(q)||q<0)return toast('Enter a quantity');if(i.q==null&&a!='sset')return toast('Set the current count first');
+  if(a=='sset')i.q=q;else if(a=='sused')i.q=Math.max(0,i.q-q);else{if(isNaN(m)||m<0)return toast('Enter the amount spent');i.q+=q;S.exp.push({id:Date.now(),t:Date.now(),what:'Bought '+q+' '+i.un+' of '+i.n,amt:m,src:'stock'})}
+  i.at=Date.now();save();toast('Stock updated at '+tm(Date.now()))}
+ else if(a=='sadd'){const n=$('#sn').value.trim(),m=parseFloat($('#sm').value);if(!n)return toast('Type the item name');S.stock.push({id:Date.now(),n,un:$('#su').value.trim()||'pieces',q:null,min:isNaN(m)?0:m});save();toast('Item added')}
+ else if(a=='eadd'){const w=$('#ew').value.trim(),m=parseFloat($('#ea').value);if(!w||isNaN(m)||m<0)return toast('Add what it was for and the amount');S.exp.push({id:Date.now(),t:Date.now(),what:w,amt:m,src:'other'});save();toast('Expense saved')}
+ else if(a=='ping'){readSet();save(true);if(!S.cfg.url||!S.cfg.code)return toast('Paste the Sheet link and the access code first');try{const r=await post({action:'ping'});toast(r.error?r.error:'Connected to the Sheet: '+r.sheet)}catch(e){toast(String(e&&e.message||e))}return}
+ else if(a=='sync'){readSet();save(true);sync(true);return}
+ else if(a=='set'){tab='set';cur=null}
+ else if(a=='goto'){tab='meet';mv.role=b.dataset.r;mv.phase=b.dataset.p;mv.cong=b.dataset.c}
+ else if(a=='mset')mv[b.dataset.k]=b.dataset.v;
+ else if(a=='chip'){const n=$('#note');n.value=(n.value?n.value+'. ':'')+b.textContent;return}
+ else if(a=='mrep'){pre=mv.role+', '+mv.phase.toLowerCase()+' the meeting';tab='prob'}
+ else if(a=='cgadd'){readSet();S.cfg.cong.push('');S.cfg.ng.push(4)}
+ else if(a=='cgdel'){readSet();S.cfg.cong.splice(+b.dataset.i,1);S.cfg.ng.splice(+b.dataset.i,1)}
+ else if(a=='savecfg'){readSet();mv.cong='';save();toast('Settings saved at '+tm(Date.now()));tab='home'}
+ else if(a=='msub'){const by=$('#who').value.trim();if(!by)return toast('Please type your name');const mo=mv.role=='Monthly',b2=$('#who2')?$('#who2').value.trim():'';if(mo&&!b2)return toast('Two elders must sign. Type the second name');
+  const its=[...document.querySelectorAll('.tk')].map(x=>x.checked),n=its.filter(Boolean).length;remember(by);
+  S.log.push({kind:'meet',t:Date.now(),day:dk(),role:mv.role,phase:mo?'After':mv.phase,key:mo?'Monthly|After':mv.role+'|'+mv.phase,its,grp:$('#grp')?$('#grp').value.trim():'',by2:b2,cong:mv.cong||'',task:(mv.cong?mv.cong+': ':'')+(mo?'Monthly cleaning':mv.role+', '+mv.phase.toLowerCase()+' the meeting'),by,done:n,total:its.length,note:$('#note').value.trim()});save();toast('Saved at '+tm(Date.now()))}
+ else if(a=='madd'){const t=$('#mt').value.trim(),d=$('#md').value;if(!t||!d)return toast('Add a title and the date and time');const m={id:Date.now(),t:d,title:t,place:$('#mp').value.trim(),minutes:'',fu:[]};S.mtg.push(m);openM=m.id;save();toast('Meeting scheduled')}
+ else if(a=='msave'){const m=S.mtg.find(x=>x.id==b.dataset.id);m.minutes=b.parentElement.querySelector('textarea').value.trim();openM=m.id;save();toast('Minutes saved at '+tm(Date.now()))}
+ else if(a=='fadd'){const m=S.mtg.find(x=>x.id==b.dataset.id),[tx,wh,du]=[...b.parentElement.querySelectorAll('input')].map(x=>x.value.trim());if(!tx||!du)return toast('Add the follow-up and the date it is due');if(wh)remember(wh);m.fu.push({id:Date.now(),txt:tx,who:wh,due:du,done:false});openM=m.id;save();toast('Follow-up added')}
+ else if(a=='fdone'){const m=S.mtg.find(x=>x.id==b.dataset.id),f=m.fu.find(x=>x.id==b.dataset.f);f.done=!f.done;openM=m.id;save()}
+ else if(a=='atest'){const L=LN();if(!L)return toast('Alarms work in the installed Android app only');try{await L.requestPermissions();await L.createChannel({id:'hall',name:'HallCare alarms',importance:5,visibility:1,vibration:true});await L.schedule({notifications:[{id:1,title:'HallCare test alarm',body:'If you see this, alarms work',schedule:{at:new Date(Date.now()+10000),allowWhileIdle:true},channelId:'hall'}]});toast('Test alarm in 10 seconds. Close the app now.')}catch(e){toast('Alarm problem: '+e)}return}
+ else if(a=='hsel'){hc=b.dataset.v}
+ else if(a=='syncnow'){sync(true);return}
+ else if(a=='ffilt'){if(b.dataset.k=='c')ffc=b.dataset.v;else ffm=b.dataset.v}
+ else if(a=='spdf2'){printDoc(schedPdf(b.dataset.c,sy));return}
+ else if(a=='tadd'){const n=$('#tn').value.trim();if(!n)return toast('Type the member’s name');if(S.team.some(m=>!m.del&&m.n.toLowerCase()==n.toLowerCase()))return toast('This name is already in the team');S.team.push({id:Date.now(),n,role:$('#tr').value,cong:$('#tc').value,phone:$('#tp').value.trim()});save();toast('Added to the team at '+tm(Date.now()))}
+ else if(a=='tdel'){const m=S.team.find(x=>x.id==b.dataset.id);if(m){m.del=true;save();toast('Removed at '+tm(Date.now()))}}
+ else if(a=='pdf'){const l=S.log.find(x=>String(x.t)==b.dataset.k);if(l)printDoc(logDoc(l));return}
+ else if(a=='ppdf'){const p=S.problems.find(x=>x.id==b.dataset.id);if(p)printDoc(probPdf(p));return}
+ else if(a=='fnote'){const[u,t]=[...b.parentElement.querySelectorAll('input')].map(x=>x.value.trim());if(!u||!t)return toast('Type your name and the note');remember(u);let f=S.flags.find(x=>x.id==b.dataset.id);if(!f){f={id:b.dataset.id,notes:[]};S.flags.push(f)}f.notes.push({by:u,t:Date.now(),txt:t});save();toast('Note added')}
+ else if(a=='scg'){readSched();sc=+b.dataset.v}
+ else if(a=='syr'){readSched();sy=+b.dataset.v}
+ else if(a=='savesched'){readSched();save();toast('Schedule saved at '+tm(Date.now()));tab='home'}
+ else if(a=='spdf'){readSched();printDoc(schedPdf(scn(),sy));return}
+ else if(a=='flt')flt=b.dataset.v;
+ else if(a=='open')cur=+b.dataset.id;
+ else if(a=='back')cur=null;
+ else if(a=='rep'){pre=t.n;tab='prob';cur=null}
+ else if(a=='sched'){t.start=$('#ts').value;t.end=$('#te').value;t.who=$('#asg').value.trim();t.jha=$('#tj').checked;if(t.who)remember(t.who);save();toast('Schedule saved')}
+ else if(a=='plan'){const by=$('#who').value.trim(),s=$('#p1').value.trim(),h=$('#p2').value.trim();if(!by)return toast('Type your name below first');if(!s||!h)return toast('Fill in the job steps and the hazards');
+  remember(by);t.plan={steps:s,haz:h,ctl:$('#p3').value.trim(),em:$('#p4').value.trim(),by,at:Date.now()};save();toast('Safety plan saved')}
+ else if(a=='done'){const by=$('#who').value.trim();if(!by)return toast('Please type your name');if(t.jha&&!t.plan)return toast('Save the safety plan first');
+  remember(by);S.log.push({t:Date.now(),task:t.n,by,plan:t.plan});t.plan=null;
+  if(t.end){t.end=shift(t.end,t.f);if(t.start)t.start=shift(t.start,t.f)}save();toast('Task done. Next finish-by time is set');cur=null}
+ else if(a=='addp'){const x=$('#pt').value.trim(),by=$('#who').value.trim();if(!x||!by)return toast('Add a description and your name');
+  const f=$('#pf').files[0],photo=f?await shrink(f):'';remember(by);S.problems.push({id:Date.now(),t:Date.now(),by,text:x,photo,status:'Open',cost:0});save();toast('Problem reported')}
+ else if(a=='sol'){$('#f'+b.dataset.id).hidden=false;return}
+ else if(a=='fix'){const p=S.problems.find(x=>x.id==b.dataset.id),v=parseFloat(b.previousElementSibling.value);
+  if(isNaN(v)||v<0)return toast('Enter the amount spent, or 0');p.status='Solved';p.cost=v;p.fixedT=Date.now();save();toast('Marked solved')}
+ const y=window.scrollY;render();if(a=='sched'||a=='plan')window.scrollTo(0,y)});
+snapInit();render();sync();alarms();setInterval(sync,60000);addEventListener('online',()=>{setSp();sync()});addEventListener('offline',setSp);document.addEventListener('visibilitychange',()=>{if(!document.hidden)sync()});if('serviceWorker' in navigator&&!window.Capacitor)navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
