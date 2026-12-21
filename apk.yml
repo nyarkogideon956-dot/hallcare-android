@@ -31,6 +31,11 @@ jobs:
           pip install pillow
           python3 icons.py
       - run: npx cap sync android
+      - name: Fixed signing key
+        env:
+          KS: ${{ secrets.DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore; echo "Using the fixed signing key"; else echo "No fixed key found, using a temporary one"; fi
       - name: Build APK
         run: |
           cd android
