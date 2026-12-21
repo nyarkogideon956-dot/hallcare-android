@@ -1,0 +1,40 @@
+package com.hallcare.app;
+
+import android.os.Bundle;
+import android.print.PrintAttributes;
+import android.print.PrintDocumentAdapter;
+import android.print.PrintManager;
+import android.webkit.JavascriptInterface;
+import android.webkit.WebView;
+import com.getcapacitor.BridgeActivity;
+
+public class MainActivity extends BridgeActivity {
+  @Override
+  public void onCreate(Bundle savedInstanceState) {
+    super.onCreate(savedInstanceState);
+    final WebView wv = this.getBridge().getWebView();
+    wv.addJavascriptInterface(new PrintBridge(wv), "AndroidPrint");
+  }
+
+  public class PrintBridge {
+    private final WebView view;
+
+    PrintBridge(WebView v) {
+      this.view = v;
+    }
+
+    @JavascriptInterface
+    public void print(final boolean landscape) {
+      runOnUiThread(new Runnable() {
+        @Override
+        public void run() {
+          PrintManager pm = (PrintManager) getSystemService(PRINT_SERVICE);
+          PrintDocumentAdapter adapter = view.createPrintDocumentAdapter("HallCare");
+          PrintAttributes.Builder b = new PrintAttributes.Builder();
+          b.setMediaSize(landscape ? PrintAttributes.MediaSize.ISO_A4.asLandscape() : PrintAttributes.MediaSize.ISO_A4);
+          pm.print("HallCare", adapter, b.build());
+        }
+      });
+    }
+  }
+}

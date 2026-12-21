@@ -19,6 +19,8 @@ jobs:
           cp index.html manifest.webmanifest icon-192.png icon-512.png www/
       - run: npm install
       - run: npx cap add android
+      - name: Printing support
+        run: cp MainActivity.java.txt android/app/src/main/java/com/hallcare/app/MainActivity.java
       - name: Alarm sounds
         run: python3 sounds.py
       - name: Permissions for alarms, notifications and photos
