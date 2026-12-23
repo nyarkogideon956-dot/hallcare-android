@@ -323,7 +323,7 @@ function meet(){if(mv.open)return meetForm();const c=(cs(),mv.cong),cells=['Clea
  <button class="big" style="background:#c0392b" data-a="mrep">⚠ Report a problem</button>
  <h2>Latest reports</h2>`+(S.log.filter(l=>l.kind=='meet').slice(-8).reverse().map(l=>`<div class="card ${l.done==l.total?'ok':'soon'}"><b>${esc(l.task)}</b><small>${fmt(l.t)}, ${esc(l.by)}${l.grp?', '+esc(l.grp):''}, ${l.done} of ${l.total} done</small>${l.note?`<small>${esc(l.note)}</small>`:''}<button class="pill" data-a="lview" data-k="${l.t}">See what was answered</button><button class="pill" data-a="pdf" data-k="${l.t}">Save PDF</button></div>`).join('')||'<p class="mut">No reports yet.</p>')}
 function meetForm(){const mo=mv.role=='Monthly',K=mo?'Monthly|After':mv.role+'|'+mv.phase,L=ITM(K),rep=S.log.filter(l=>l.kind=='meet').slice(-8).reverse(),n=new Date(),sg=mo?mcong(n):cgrp(mv.cong);
- return `<button class="link" data-a="mclose">Back</button><h2>${mo?'Monthly cleaning':mv.role+', '+mv.phase.toLowerCase()+' the meeting'}</h2><p class="mut">${esc(mv.cong||'')}</p>`+
+ return `<button class="link" data-a="mfback">Back</button><h2>${mo?'Monthly cleaning':mv.role+', '+mv.phase.toLowerCase()+' the meeting'}</h2><p class="mut">${esc(mv.cong||'')}</p>`+
  (mv.role!='Sound'?`<label class="mut">${mo?'Congregation or field service group':'Field service group'}</label><input id="grp" value="${esc(sg)}" placeholder="Group">`:'')+
  L.map((i,k)=>`<div class="card ynr"><span>${esc(i)}</span><div class="yn" data-sel=""><button class="ynb" data-a="yn" data-v="y">Yes</button><button class="ynb" data-a="yn" data-v="n">No</button><button class="ynb" data-a="yn" data-v="a">N/A</button></div><div class="ynd">${(((S.cfg.xp||{})[K]||{})[i]||[]).length?'<small>Which ones have a problem? (optional)</small>'+(((S.cfg.xp||{})[K]||{})[i]||[]).map(q=>`<button class="pill pch" data-a="pch" data-q="${esc(q)}">${esc(q)}</button>`).join(''):''}<input class="ynote" placeholder="What is wrong? (optional)"></div></div>`).join('')+
  `<h3>${mv.phase=='After'||mo?'What happened and notes':'Notes'} (optional)</h3>`+(mv.role=='Sound'?['All working','TV worked','Sound okay','Problem found'].map(c=>`<button class="pill" data-a="chip">${c}</button>`).join(''):'')+`<textarea id="note" rows="3"></textarea><label class="mut">${mo?'First elder (name or initials)':mv.role=='Cleaning'?'Group overseer or assistant (name or initials)':'Your name'}</label>${nameField()}`+(mo?'<label class="mut">Second elder</label><input id="who2" list="nm">':'')+
@@ -520,7 +520,7 @@ document.addEventListener('click',async e=>{const b=e.target.closest('[data-a]')
  else if(a=='upget'){window.open(S.cfg.dl,'_blank');return}
  else if(a=='upann'){if(!S.cfg.dl)return toast('Save the download link first');S.cfg.upv=APP_VER;save();toast('Everyone will now see the update notice')}
  else if(a=='mopen'){mv.role=b.dataset.r;mv.phase=b.dataset.p;mv.open=true}
- else if(a=='mclose'){mv.open=false}
+ else if(a=='mfback'){mv.open=false}
  else if(a=='mycong'){S.mycong=b.dataset.v;hc=b.dataset.v=='*'?'':b.dataset.v;if(hc)mv.cong=hc;save(true)}
  else if(a=='mset')mv[b.dataset.k]=b.dataset.v;
  else if(a=='yn'){const y=b.parentNode;y.dataset.sel=y.dataset.sel==b.dataset.v?'':b.dataset.v;return}
